@@ -12,7 +12,54 @@ function updateName() {
   document.getElementById('greeting').innerText = name ? `Welcome back, ${name}!` : 'Welcome back!';
 }
 
-// --- 2. LAYOUT SWITCHER ---
+// --- 2. SEARCH ENGINE SWITCHER ---
+function updateSearchEngine() {
+  const engineUrl = document.getElementById('searchEngine').value;
+  const form = document.getElementById('searchForm');
+  const input = document.getElementById('searchInput');
+  form.action = engineUrl;
+  input.name = engineUrl.includes('youtube') ? 'search_query' : (engineUrl.includes('wikipedia') ? 'search' : 'q');
+  localStorage.setItem('unt_engine', engineUrl);
+}
+
+// --- 3. AMBIENT RAIN GENERATOR (Zero external files needed) ---
+let audioCtx = null;
+let rainNode = null;
+let isRaining = false;
+
+function toggleAmbientSound() {
+  const btn = document.getElementById('ambientBtn');
+  if (!isRaining) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = output[i];
+      output[i] *= 0.18;
+    }
+    rainNode = audioCtx.createBufferSource();
+    rainNode.buffer = noiseBuffer;
+    rainNode.loop = true;
+    rainNode.connect(audioCtx.destination);
+    rainNode.start(0);
+
+    isRaining = true;
+    btn.innerText = '🌧️ Rain: On';
+    btn.classList.add('active-sound');
+  } else {
+    if (rainNode) rainNode.stop();
+    if (audioCtx) audioCtx.close();
+    isRaining = false;
+    btn.innerText = '🌧️ Rain: Off';
+    btn.classList.remove('active-sound');
+  }
+}
+
+// --- 4. LAYOUT SWITCHER ---
 const layouts = ['center', 'bento', 'zen'];
 let currentLayoutIndex = 0;
 
@@ -28,7 +75,65 @@ function applyLayout(layoutName) {
   localStorage.setItem('unt_layout', layoutName);
 }
 
-// --- 3. THEME & WALLPAPER ---
+// --- 5. DRAG-AND-DROP WIDGET REORDERING ---
+const widgetsGrid = document.getElementById('widgetsGrid');
+let draggedItem = null;
+
+widgetsGrid.addEventListener('dragstart', (e) => {
+  if (e.target.classList.contains('widget-box')) {
+    draggedItem = e.target;
+    e.target.classList.add('dragging');
+  }
+});
+
+widgetsGrid.addEventListener('dragend', (e) => {
+  if (e.target.classList.contains('widget-box')) {
+    e.target.classList.remove('dragging');
+    draggedItem = null;
+    saveWidgetOrder();
+  }
+});
+
+widgetsGrid.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  const afterElement = getDragAfterElement(widgetsGrid, e.clientY);
+  if (draggedItem) {
+    if (afterElement == null) {
+      widgetsGrid.appendChild(draggedItem);
+    } else {
+      widgetsGrid.insertBefore(draggedItem, afterElement);
+    }
+  }
+});
+
+function getDragAfterElement(container, y) {
+  const draggableElements = [...container.querySelectorAll('.widget-box:not(.dragging):not(.hidden)')];
+  return draggableElements.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset) {
+      return { offset: offset, element: child };
+    } else {
+      return closest;
+    }
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+function saveWidgetOrder() {
+  const order = [...widgetsGrid.querySelectorAll('.widget-box')].map(el => el.dataset.id);
+  localStorage.setItem('unt_widget_order', JSON.stringify(order));
+}
+
+function loadWidgetOrder() {
+  const order = JSON.parse(localStorage.getItem('unt_widget_order'));
+  if (!order) return;
+  order.forEach(id => {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if (el) widgetsGrid.appendChild(el);
+  });
+}
+
+// --- 6. THEME & WALLPAPER ---
 function toggleSettings() {
   document.getElementById('settingsPanel').classList.toggle('hidden');
 }
@@ -48,18 +153,19 @@ function updateWallpaper() {
   localStorage.setItem('unt_wallpaper', url);
 }
 
-// --- 4. MUSIC PLAYER EMBED (Spotify / YouTube) ---
+// --- 7. MUSIC PLAYER EMBED (Spotify / YouTube) ---
 function saveMusic() {
   let url = document.getElementById('musicInput').value.trim();
   if (!url) return;
 
-  // Auto-convert standard Spotify links into embeddable links
   if (url.includes('https://spotify.com') && !url.includes('/embed/')) {
     url = url.replace('https://spotify.com', 'https://spotify.com');
   }
-  // Auto-convert standard YouTube links into embeddable links
   if (url.includes('https://youtube.com')) {
     const videoId = url.split('v=')[1].split('&')[0];
+    url = `https://youtube.com{videoId}`;
+  } else if (url.includes('youtu.be/')) {
+    const videoId = url.split('youtu.be/')[1].split('?')[0];
     url = `https://youtube.com{videoId}`;
   }
 
@@ -81,7 +187,7 @@ function clearMusic() {
   document.getElementById('musicContainer').innerHTML = '';
 }
 
-// --- 5. TOGGLE WIDGETS & CONNECT CUSTOM APPS ---
+// --- 8. TOGGLE WIDGETS & CONNECT CUSTOM APPS ---
 function toggleWidgets() {
   const showTasks = document.getElementById('toggleTasks').checked;
   const showTimer = document.getElementById('toggleTimer').checked;
@@ -116,9 +222,9 @@ function clearCustomApp() {
   document.getElementById('customAppFrame').src = '';
 }
 
-// --- 6. INTERACTIVE TO-DO LIST ---
+// --- 9. INTERACTIVE TO-DO LIST ---
 let tasks = JSON.parse(localStorage.getItem('unt_tasks')) || [
-  { text: 'Customize my new tab', done: false }
+  { text: 'Drag cards using ⋮⋮ to rearrange!', done: false }
 ];
 
 function renderTasks() {
@@ -153,7 +259,7 @@ function deleteTask(index) {
   renderTasks();
 }
 
-// --- 7. POMODORO FOCUS TIMER ---
+// --- 10. POMODORO FOCUS TIMER ---
 let timeLeft = 25 * 60;
 let timerInterval = null;
 
@@ -188,93 +294,116 @@ function resetTimer() {
   updateTimerDisplay();
 }
 
-// --- 8. SHORTCUTS & SCRATCHPAD ---
+// --- 11. SHORTCUTS WITH AUTO-FAVICONS & SCRATCHPAD ---
 let shortcuts = JSON.parse(localStorage.getItem('unt_shortcuts')) || [
   { title: 'GitHub', url: 'https://github.com' },
-  { title: 'YouTube', url: 'https://youtube.com' },
-  { title: 'Spotify', url: 'https://spotify.com' }
+{ title: 'YouTube', url: 'https://youtube.com' },
+{ title: 'Spotify', url: 'spotify.com' }
 ];
-
 function renderShortcuts() {
-  const container = document.getElementById('shortcutsContainer');
-  container.innerHTML = '';
-  shortcuts.forEach(site => {
-    const a = document.createElement('a');
-    a.href = site.url;
-    a.className = 'shortcut-item';
-    a.innerText = site.title;
-    container.appendChild(a);
-  });
+const container = document.getElementById('shortcutsContainer');
+container.innerHTML = '';
+shortcuts.forEach((site, index) => {
+const domain = new URL(site.url).hostname;
+const iconUrl = https://google.com{domain}&sz=64;
+const div = document.createElement('div');
+div.className = 'shortcut-item';
+div.innerHTML = <a href="${site.url}" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;"> <img src="${iconUrl}" alt=""> <span>${site.title}</span> </a> <span class="del-shortcut" onclick="deleteShortcut(${index})">✕</span>;
+container.appendChild(div);
+});
 }
-
 function addShortcut() {
-  const title = document.getElementById('linkTitle').value.trim();
-  let url = document.getElementById('linkUrl').value.trim();
-  if (!title || !url) return;
-  if (!url.startsWith('http')) url = 'https://' + url;
-
-  shortcuts.push({ title, url });
-  localStorage.setItem('unt_shortcuts', JSON.stringify(shortcuts));
-  renderShortcuts();
-  document.getElementById('linkTitle').value = '';
-  document.getElementById('linkUrl').value = '';
+const title = document.getElementById('linkTitle').value.trim();
+let url = document.getElementById('linkUrl').value.trim();
+if (!title || !url) return;
+if (!url.startsWith('http')) url = 'https://' + url;
+shortcuts.push({ title, url });
+localStorage.setItem('unt_shortcuts', JSON.stringify(shortcuts));
+renderShortcuts();
+document.getElementById('linkTitle').value = '';
+document.getElementById('linkUrl').value = '';
 }
-
+function deleteShortcut(index) {
+shortcuts.splice(index, 1);
+localStorage.setItem('unt_shortcuts', JSON.stringify(shortcuts));
+renderShortcuts();
+}
 const scratchpad = document.getElementById('scratchpad');
 scratchpad.value = localStorage.getItem('unt_notes') || '';
 scratchpad.addEventListener('input', () => localStorage.setItem('unt_notes', scratchpad.value));
-
-// --- 9. INITIALIZE ALL SAVED DATA ---
-window.onload = () => {
-  const savedBg = localStorage.getItem('unt_bg');
-  const savedAccent = localStorage.getItem('unt_accent');
-  const savedWallpaper = localStorage.getItem('unt_wallpaper');
-  const savedName = localStorage.getItem('unt_name');
-  const savedLayout = localStorage.getItem('unt_layout');
-  const savedMusic = localStorage.getItem('unt_music');
-  const savedWidgets = JSON.parse(localStorage.getItem('unt_widgets'));
-  const savedCustomApp = JSON.parse(localStorage.getItem('unt_custom_app'));
-
-  if (savedBg) {
-    document.getElementById('bgColorPicker').value = savedBg;
-    document.documentElement.style.setProperty('--bg-color', savedBg);
-  }
-  if (savedAccent) {
-    document.getElementById('accentColorPicker').value = savedAccent;
-    document.documentElement.style.setProperty('--accent-color', savedAccent);
-  }
-  if (savedWallpaper) {
-    document.getElementById('bgImageInput').value = savedWallpaper;
-    document.body.style.backgroundImage = `url('${savedWallpaper}')`;
-  }
-  if (savedName) {
-    document.getElementById('nameInput').value = savedName;
-    document.getElementById('greeting').innerText = `Welcome back, ${savedName}!`;
-  }
-  if (savedLayout) {
-    currentLayoutIndex = layouts.indexOf(savedLayout);
-    applyLayout(savedLayout);
-  }
-  if (savedMusic) {
-    document.getElementById('musicInput').value = savedMusic;
-    renderMusic(savedMusic);
-  }
-  if (savedWidgets) {
-    document.getElementById('toggleTasks').checked = savedWidgets.showTasks;
-    document.getElementById('toggleTimer').checked = savedWidgets.showTimer;
-    document.getElementById('toggleNotes').checked = savedWidgets.showNotes;
-    toggleWidgets();
-  }
-  if (savedCustomApp) {
-    renderCustomApp(savedCustomApp.title, savedCustomApp.url);
-  }
-
-  renderShortcuts();
-  renderTasks();
-};
-
-function resetAll() {
-  localStorage.clear();
-  location.reload();
+// --- 12. EXPORT / IMPORT BACKUP ---
+function exportSettings() {
+const data = JSON.stringify(localStorage);
+const blob = new Blob([data], { type: 'application/json' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'ultimate-new-tab-backup.json';
+a.click();
 }
-
+function importSettings(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (e) => {
+const data = JSON.parse(e.target.result);
+Object.keys(data).forEach(key => localStorage.setItem(key, data[key]));
+location.reload();
+};
+reader.readAsText(file);
+}
+// --- 13. INITIALIZE ALL SAVED DATA ---
+window.onload = () => {
+const savedBg = localStorage.getItem('unt_bg');
+const savedAccent = localStorage.getItem('unt_accent');
+const savedWallpaper = localStorage.getItem('unt_wallpaper');
+const savedName = localStorage.getItem('unt_name');
+const savedLayout = localStorage.getItem('unt_layout');
+const savedMusic = localStorage.getItem('unt_music');
+const savedWidgets = JSON.parse(localStorage.getItem('unt_widgets'));
+const savedCustomApp = JSON.parse(localStorage.getItem('unt_custom_app'));
+const savedEngine = localStorage.getItem('unt_engine');
+if (savedBg) {
+document.getElementById('bgColorPicker').value = savedBg;
+document.documentElement.style.setProperty('--bg-color', savedBg);
+}
+if (savedAccent) {
+document.getElementById('accentColorPicker').value = savedAccent;
+document.documentElement.style.setProperty('--accent-color', accent);
+}
+if (savedWallpaper) {
+document.getElementById('bgImageInput').value = savedWallpaper;
+document.body.style.backgroundImage = url('${savedWallpaper}');
+}
+if (savedName) {
+document.getElementById('nameInput').value = savedName;
+document.getElementById('greeting').innerText = Welcome back, ${savedName}!;
+}
+if (savedLayout) {
+currentLayoutIndex = layouts.indexOf(savedLayout);
+applyLayout(savedLayout);
+}
+if (savedMusic) {
+document.getElementById('musicInput').value = savedMusic;
+renderMusic(savedMusic);
+}
+if (savedWidgets) {
+document.getElementById('toggleTasks').checked = savedWidgets.showTasks;
+document.getElementById('toggleTimer').checked = savedWidgets.showTimer;
+document.getElementById('toggleNotes').checked = savedWidgets.showNotes;
+toggleWidgets();
+}
+if (savedCustomApp) {
+renderCustomApp(savedCustomApp.title, savedCustomApp.url);
+}
+if (savedEngine) {
+document.getElementById('searchEngine').value = savedEngine;
+updateSearchEngine();
+}
+loadWidgetOrder();
+renderShortcuts();
+renderTasks();
+};
+function resetAll() {
+localStorage.clear();
+location.reload();
+}

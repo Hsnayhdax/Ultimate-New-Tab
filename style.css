@@ -1,0 +1,334 @@
+:root {
+  --bg-color: #0f172a;
+  --accent-color: #38bdf8;
+  --glass-bg: rgba(15, 23, 42, 0.65);
+  --border-color: rgba(255, 255, 255, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: white;
+  min-height: 100vh;
+  padding: 20px;
+  transition: background-color 0.3s ease;
+}
+
+/* Top Controls */
+.top-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.top-bar button {
+  background: var(--glass-bg);
+  color: white;
+  border: 1px solid var(--border-color);
+  padding: 10px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  font-weight: 600;
+}
+
+.top-bar button:hover {
+  border-color: var(--accent-color);
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* --- LAYOUT MODES --- */
+/* 1. Center Stack (Default) */
+body.layout-center #workspace {
+  max-width: 850px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 2. Bento Split (Side-by-Side) */
+body.layout-bento #workspace {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* 3. Zen Minimalist (Hides widgets, centers clock) */
+body.layout-zen #workspace {
+  max-width: 650px;
+  margin: 12vh auto 0;
+}
+body.layout-zen #widgetsGrid {
+  display: none;
+}
+
+/* Hero Section */
+.hero-card {
+  text-align: center;
+}
+
+#clock {
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: var(--accent-color);
+  line-height: 1;
+}
+
+#greeting {
+  font-size: 1.5rem;
+  font-weight: 400;
+  margin: 10px 0 20px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 14px 22px;
+  font-size: 1.05rem;
+  border-radius: 50px;
+  border: 2px solid var(--accent-color);
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  outline: none;
+}
+
+.shortcuts-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.shortcut-item {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: white;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: 0.2s;
+}
+
+.shortcut-item:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+/* Widgets Grid */
+.widgets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.widget-box h3 {
+  margin: 0 0 12px 0;
+  color: var(--accent-color);
+  font-size: 1.1rem;
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mini-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* To-Do List */
+.task-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.task-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.task-input-row button {
+  background: var(--accent-color);
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#taskList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+#taskList li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+#taskList li.done span {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* Focus Timer */
+#timerDisplay {
+  font-size: 2.8rem;
+  font-weight: bold;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.timer-controls button {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.timer-controls button:hover {
+  background: var(--accent-color);
+  color: #0f172a;
+}
+
+/* Scratchpad & Custom Iframe */
+#scratchpad {
+  width: 100%;
+  height: 120px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+}
+
+#customAppFrame {
+  width: 100%;
+  height: 220px;
+  border-radius: 12px;
+  background: white;
+}
+
+/* Settings Drawer */
+#settingsPanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 320px;
+  height: 100vh;
+  background: #1e293b;
+  z-index: 999;
+  padding: 20px;
+  overflow-y: auto;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.drawer-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-content h4 {
+  margin: 8px 0 2px;
+  color: var(--accent-color);
+}
+
+.drawer-content input[type="text"],
+.drawer-content input[type="color"] {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+.drawer-content button {
+  padding: 9px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent-color);
+  color: #0f172a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.danger-btn {
+  background: #ef4444 !important;
+  color: white !important;
+  margin-top: 15px;
+}
+

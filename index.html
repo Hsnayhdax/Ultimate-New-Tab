@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ultimate New Tab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="layout-center">
+
+  <!-- Top Controls -->
+  <div class="top-bar">
+    <button id="layoutBtn" onclick="cycleLayout()">📐 Layout: Center</button>
+    <button id="settingsBtn" onclick="toggleSettings()">⚙️ Customize & Widgets</button>
+  </div>
+
+  <!-- Slide-out Customization & Widget Drawer -->
+  <aside id="settingsPanel" class="hidden">
+    <div class="drawer-header">
+      <h3>⚙️ Ultimate Studio</h3>
+      <button onclick="toggleSettings()">✕</button>
+    </div>
+
+    <div class="drawer-content">
+      <!-- Appearance -->
+      <h4>🎨 Theme & Wallpaper</h4>
+      <label>Background Color</label>
+      <input type="color" id="bgColorPicker" value="#0f172a" onchange="updateTheme()">
+      
+      <label>Accent Color</label>
+      <input type="color" id="accentColorPicker" value="#38bdf8" onchange="updateTheme()">
+
+      <label>Wallpaper Image URL (Optional)</label>
+      <input type="text" id="bgImageInput" placeholder="https://..." onchange="updateWallpaper()">
+
+      <label>Your Name</label>
+      <input type="text" id="nameInput" placeholder="Enter name..." onkeyup="updateName()">
+
+      <hr>
+
+      <!-- Music Player -->
+      <h4>🎵 Music Player Widget</h4>
+      <label>Paste Spotify or YouTube Embed URL</label>
+      <input type="text" id="musicInput" placeholder="Spotify playlist/track link...">
+      <button onclick="saveMusic()">Load Player</button>
+
+      <hr>
+
+      <!-- App Widgets Toggles -->
+      <h4>🧩 Toggle App Widgets</h4>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleTasks" checked onchange="toggleWidgets()"> Interactive To-Do List
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleTimer" checked onchange="toggleWidgets()"> Focus / Pomodoro Timer
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleNotes" checked onchange="toggleWidgets()"> Quick Scratchpad
+      </label>
+
+      <hr>
+
+      <!-- Connect Custom App / Web Widget -->
+      <h4>🔌 Connect Custom App (Iframe)</h4>
+      <input type="text" id="customAppTitle" placeholder="Widget Name (e.g. Calendar)">
+      <input type="text" id="customAppUrl" placeholder="Embed URL (https://...)">
+      <button onclick="saveCustomApp()">Connect App</button>
+
+      <hr>
+
+      <!-- Shortcuts -->
+      <h4>🔗 Add Shortcut</h4>
+      <input type="text" id="linkTitle" placeholder="Site Name (e.g. YouTube)">
+      <input type="text" id="linkUrl" placeholder="URL (https://...)">
+      <button onclick="addShortcut()">+ Add Link</button>
+
+      <button class="danger-btn" onclick="resetAll()">Reset Everything</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main id="workspace">
+    
+    <!-- Hero Section (Clock, Greeting, Search, Links) -->
+    <section class="hero-card glass-card">
+      <div id="clock">12:00</div>
+      <h1 id="greeting">Welcome back!</h1>
+
+      <form action="https://google.com" method="GET" class="search-box">
+        <input type="text" name="q" placeholder="Search Google..." autofocus>
+      </form>
+
+      <div id="shortcutsContainer" class="shortcuts-grid"></div>
+    </section>
+
+    <!-- Modular Widgets Grid -->
+    <section id="widgetsGrid" class="widgets-grid">
+
+      <!-- Music Player Card -->
+      <div id="musicWidget" class="glass-card widget-box hidden">
+        <div class="widget-header">
+          <h3>🎵 Now Playing</h3>
+          <button class="mini-btn" onclick="clearMusic()">✕</button>
+        </div>
+        <div id="musicContainer"></div>
+      </div>
+
+      <!-- Interactive To-Do List Card -->
+      <div id="tasksWidget" class="glass-card widget-box">
+        <h3>✅ Tasks</h3>
+        <div class="task-input-row">
+          <input type="text" id="newTaskInput" placeholder="Add a task..." onkeypress="if(event.key==='Enter') addTask()">
+          <button onclick="addTask()">+</button>
+        </div>
+        <ul id="taskList"></ul>
+      </div>
+
+      <!-- Focus Timer Card -->
+      <div id="timerWidget" class="glass-card widget-box">
+        <h3>⏱️ Focus Timer</h3>
+        <div id="timerDisplay">25:00</div>
+        <div class="timer-controls">
+          <button onclick="startTimer()">Start</button>
+          <button onclick="pauseTimer()">Pause</button>
+          <button onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Scratchpad Card -->
+      <div id="notesWidget" class="glass-card widget-box">
+        <h3>📝 Scratchpad</h3>
+        <textarea id="scratchpad" placeholder="Jot down quick notes..."></textarea>
+      </div>
+
+      <!-- Connected Custom App Card -->
+      <div id="customAppWidget" class="glass-card widget-box hidden">
+        <div class="widget-header">
+          <h3 id="customAppHeader">🔌 Connected App</h3>
+          <button class="mini-btn" onclick="clearCustomApp()">✕</button>
+        </div>
+        <iframe id="customAppFrame" src="" frameborder="0"></iframe>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

@@ -303,9 +303,9 @@ function toggleAmbientSound() {
   }
 }
 
-Use code with caution.
 // --- 7. LAYOUT SWITCHER ---
 const layouts = ['center', 'bento', 'zen'];
+Use code with caution.
 let currentLayoutIndex = 0;
 function cycleLayout() {
 currentLayoutIndex = (currentLayoutIndex + 1) % layouts.length;
@@ -345,38 +345,39 @@ document.getElementById('smartNoteInput').addEventListener('input', (e) => {
 smartNoteText = e.target.value;
 localStorage.setItem('unt_smart_notes', smartNoteText);
 });
+function formatTags(text) {
+return text.replace(/(#[a-zA-Z0-9_-]+)/g, '$1');
+}
 function renderSmartNotes() {
 const preview = document.getElementById('smartNotePreview');
 const lines = smartNoteText.split('\n');
 preview.innerHTML = '';
 lines.forEach((line, lineIndex) => {
-const taskMatch = line.match(/^\s*(?:-\s*)?\((|x|X)\)\s*(.*)$/);
-if (taskMatch) {
-const isChecked = taskMatch[1].toLowerCase() === 'x';
-const content = formatTags(taskMatch[2]);
+const clean = line.trim();
+if (clean.startsWith('- [ ] ') || clean.startsWith('[ ] ') || clean.startsWith('- [x] ') || clean.startsWith('[x] ') || clean.startsWith('- [X] ') || clean.startsWith('[X] ')) {
+const isChecked = clean.includes('[x]') || clean.includes('[X]');
+const taskText = clean.replace(/^(-\s*)?\((|x|X)\)\s*/, '');
 const row = document.createElement('div');
 row.className = note-task-row ${isChecked ? 'checked' : ''};
 row.onclick = (e) => e.stopPropagation();
-row.innerHTML = <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleNoteCheckbox(${lineIndex})"> <span>${content}</span>;
+row.innerHTML = <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleNoteCheckbox(${lineIndex})"> <span>${formatTags(taskText)}</span>;
 preview.appendChild(row);
 } else {
 const p = document.createElement('div');
-p.innerHTML = line.trim() === '' ? '
+p.innerHTML = clean === '' ? '
 ' : formatTags(line);
 preview.appendChild(p);
 }
 });
 }
-function formatTags(text) {
-return text.replace(/(#[a-zA-Z0-9_-]+)/g, '$1');
-}
 function toggleNoteCheckbox(lineIndex) {
 const lines = smartNoteText.split('\n');
-if (lines[lineIndex].includes('[ ]')) {
-lines[lineIndex] = lines[lineIndex].replace('[ ]', '[x]');
+const line = lines.at(lineIndex);
+if (line.includes('[ ]')) {
+lines[lineIndex] = line.replace('[ ]', '[x]');
 addXP(10);
 } else {
-lines[lineIndex] = lines[lineIndex].replace(/\(x\)/i, '[ ]');
+lines[lineIndex] = line.replace('[x]', '[ ]').replace('[X]', '[ ]');
 }
 smartNoteText = lines.join('\n');
 localStorage.setItem('unt_smart_notes', smartNoteText);
@@ -462,10 +463,10 @@ if (url.includes('spotify.com') && !url.includes('/embed/')) {
 url = url.replace('spotify.com', 'spotify.com');
 }
 if (url.includes('youtube.com')) {
-const videoId = url.split('v=')[1].split('&')[0];
+const videoId = url.split('v=').at(1).split('&').at(0);
 url = https://youtube.com{videoId};
 } else if (url.includes('youtu.be/')) {
-const videoId = url.split('youtu.be/')[1].split('?')[0];
+const videoId = url.split('youtu.be/').at(1).split('?').at(0);
 url = https://youtube.com{videoId};
 }
 localStorage.setItem('unt_music', url);
@@ -583,7 +584,7 @@ a.download = 'ultimate-custom-tab-backup.json';
 a.click();
 }
 function importSettings(event) {
-const file = event.target.files[0];
+const file = event.target.files.at(0);
 if (!file) return;
 const reader = new FileReader();
 reader.onload = (e) => {
@@ -613,7 +614,7 @@ document.documentElement.style.setProperty('--bg-color', savedBg);
 }
 if (savedAccent) {
 document.getElementById('accentColorPicker').value = savedAccent;
-document.documentElement.style.setProperty('--accent-color', accent);
+document.documentElement.style.setProperty('--accent-color', savedAccent);
 }
 if (savedWallpaper) {
 document.getElementById('bgImageInput').value = savedWallpaper;

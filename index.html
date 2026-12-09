@@ -9,8 +9,9 @@
 
   <!-- Top Controls -->
   <div class="top-bar">
+    <button id="ambientBtn" onclick="toggleAmbientSound()">🌧️ Rain: Off</button>
     <button id="layoutBtn" onclick="cycleLayout()">📐 Layout: Center</button>
-    <button id="settingsBtn" onclick="toggleSettings()">⚙️ Customize & Widgets</button>
+    <button id="settingsBtn" onclick="toggleSettings()">⚙️ Studio & Widgets</button>
   </div>
 
   <!-- Slide-out Customization & Widget Drawer -->
@@ -29,7 +30,7 @@
       <label>Accent Color</label>
       <input type="color" id="accentColorPicker" value="#38bdf8" onchange="updateTheme()">
 
-      <label>Wallpaper Image URL (Optional)</label>
+      <label>Wallpaper Image URL</label>
       <input type="text" id="bgImageInput" placeholder="https://..." onchange="updateWallpaper()">
 
       <label>Your Name</label>
@@ -39,8 +40,7 @@
 
       <!-- Music Player -->
       <h4>🎵 Music Player Widget</h4>
-      <label>Paste Spotify or YouTube Embed URL</label>
-      <input type="text" id="musicInput" placeholder="Spotify playlist/track link...">
+      <input type="text" id="musicInput" placeholder="Spotify or YouTube link...">
       <button onclick="saveMusic()">Load Player</button>
 
       <hr>
@@ -73,6 +73,16 @@
       <input type="text" id="linkUrl" placeholder="URL (https://...)">
       <button onclick="addShortcut()">+ Add Link</button>
 
+      <hr>
+
+      <!-- Backup & Restore -->
+      <h4>💾 Backup & Restore Setup</h4>
+      <div class="row-btns">
+        <button onclick="exportSettings()">⬇️ Export</button>
+        <button onclick="document.getElementById('importFile').click()">⬆️ Import</button>
+        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importSettings(event)">
+      </div>
+
       <button class="danger-btn" onclick="resetAll()">Reset Everything</button>
     </div>
   </aside>
@@ -80,33 +90,44 @@
   <!-- Main Workspace -->
   <main id="workspace">
     
-    <!-- Hero Section (Clock, Greeting, Search, Links) -->
+    <!-- Hero Section -->
     <section class="hero-card glass-card">
       <div id="clock">12:00</div>
       <h1 id="greeting">Welcome back!</h1>
 
-      <form action="https://google.com" method="GET" class="search-box">
-        <input type="text" name="q" placeholder="Search Google..." autofocus>
+      <!-- Multi-Engine Search Bar -->
+      <form id="searchForm" action="https://google.com" method="GET" class="search-box">
+        <select id="searchEngine" onchange="updateSearchEngine()">
+          <option value="https://google.com">Google</option>
+          <option value="https://duckduckgo.com">DuckDuckGo</option>
+          <option value="https://youtube.com">YouTube</option>
+          <option value="https://wikipedia.org">Wikipedia</option>
+        </select>
+        <input type="text" id="searchInput" name="q" placeholder="Search the web..." autofocus>
       </form>
 
+      <!-- Custom Quick Links -->
       <div id="shortcutsContainer" class="shortcuts-grid"></div>
     </section>
 
-    <!-- Modular Widgets Grid -->
+    <!-- Draggable Modular Widgets Grid -->
     <section id="widgetsGrid" class="widgets-grid">
 
       <!-- Music Player Card -->
-      <div id="musicWidget" class="glass-card widget-box hidden">
+      <div id="musicWidget" data-id="musicWidget" draggable="true" class="glass-card widget-box hidden">
         <div class="widget-header">
-          <h3>🎵 Now Playing</h3>
+          <h3>🎵 Now Playing <span class="drag-hint">⋮⋮</span></h3>
           <button class="mini-btn" onclick="clearMusic()">✕</button>
         </div>
         <div id="musicContainer"></div>
       </div>
 
       <!-- Interactive To-Do List Card -->
-      <div id="tasksWidget" class="glass-card widget-box">
-        <h3>✅ Tasks</h3>
+      <div id="tasksWidget" data-id="tasksWidget" draggable="true" class="glass-card widget-box">
+        <div class="widget-header">
+          <h3>✅ Tasks</h3>
+          <span class="drag-hint">⋮⋮</span>
+        </div>
         <div class="task-input-row">
           <input type="text" id="newTaskInput" placeholder="Add a task..." onkeypress="if(event.key==='Enter') addTask()">
           <button onclick="addTask()">+</button>
@@ -115,8 +136,11 @@
       </div>
 
       <!-- Focus Timer Card -->
-      <div id="timerWidget" class="glass-card widget-box">
-        <h3>⏱️ Focus Timer</h3>
+      <div id="timerWidget" data-id="timerWidget" draggable="true" class="glass-card widget-box">
+        <div class="widget-header">
+          <h3>⏱️ Focus Timer</h3>
+          <span class="drag-hint">⋮⋮</span>
+        </div>
         <div id="timerDisplay">25:00</div>
         <div class="timer-controls">
           <button onclick="startTimer()">Start</button>
@@ -126,16 +150,22 @@
       </div>
 
       <!-- Scratchpad Card -->
-      <div id="notesWidget" class="glass-card widget-box">
-        <h3>📝 Scratchpad</h3>
+      <div id="notesWidget" data-id="notesWidget" draggable="true" class="glass-card widget-box">
+        <div class="widget-header">
+          <h3>📝 Scratchpad</h3>
+          <span class="drag-hint">⋮⋮</span>
+        </div>
         <textarea id="scratchpad" placeholder="Jot down quick notes..."></textarea>
       </div>
 
       <!-- Connected Custom App Card -->
-      <div id="customAppWidget" class="glass-card widget-box hidden">
+      <div id="customAppWidget" data-id="customAppWidget" draggable="true" class="glass-card widget-box hidden">
         <div class="widget-header">
           <h3 id="customAppHeader">🔌 Connected App</h3>
-          <button class="mini-btn" onclick="clearCustomApp()">✕</button>
+          <div>
+            <span class="drag-hint">⋮⋮</span>
+            <button class="mini-btn" onclick="clearCustomApp()">✕</button>
+          </div>
         </div>
         <iframe id="customAppFrame" src="" frameborder="0"></iframe>
       </div>
@@ -146,4 +176,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-

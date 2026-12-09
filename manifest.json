@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Ultimate Custom Tab",
+  "version": "1.0.0",
+  "description": "A customizable new tab with live sun-synced cities, music embeds, XP streaks, smart notes, and focus timers.",
+  "chrome_url_overrides": {
+    "newtab": "tab.html"
+  }
+}

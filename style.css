@@ -1,13 +1,11 @@
 :root {
   --bg-color: #0f172a;
   --accent-color: #38bdf8;
-  --glass-bg: rgba(15, 23, 42, 0.68);
-  --border-color: rgba(255, 255, 255, 0.15);
+  --glass-bg: rgba(15, 23, 42, 0.58);
+  --border-color: rgba(255, 255, 255, 0.18);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,34 +17,133 @@ body {
   color: white;
   min-height: 100vh;
   padding: 20px;
-  transition: background-color 0.3s ease;
+  overflow-x: hidden;
+  user-select: none;
 }
 
-/* Top Controls */
-.top-bar {
+#skyCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Pure Zen Double-Click Mode */
+body.pure-zen .corner-dock,
+body.pure-zen .xp-pill,
+body.pure-zen #widgetsGrid,
+body.pure-zen .search-box,
+body.pure-zen .shortcuts-grid,
+body.pure-zen #greeting,
+body.pure-zen #sunStatus {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body.pure-zen .hero-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  margin-top: 24vh;
+}
+
+body.pure-zen #clock {
+  font-size: 7.5rem;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* Top-Left Hover Cube Dock */
+.corner-dock {
+  position: fixed;
+  top: 18px; left: 18px;
+  z-index: 500;
   display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
 }
 
-.top-bar button {
+.cube-trigger {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  color: var(--accent-color);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.corner-dock:hover .cube-trigger {
+  transform: rotate(90deg);
+  border-color: var(--accent-color);
+}
+
+.cube-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  opacity: 0;
+  transform: translateX(-12px);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.corner-dock:hover .cube-menu,
+.cube-menu:focus-within {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.cube-menu button,
+.cube-menu select {
   background: var(--glass-bg);
   color: white;
   border: 1px solid var(--border-color);
-  padding: 10px 16px;
-  border-radius: 20px;
+  padding: 9px 14px;
+  border-radius: 14px;
   cursor: pointer;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   font-weight: 600;
+  font-size: 0.84rem;
+  outline: none;
   transition: 0.2s;
 }
 
-.top-bar button:hover, .top-bar button.active-sound {
+.cube-menu button:hover,
+.cube-menu select:hover,
+.cube-menu button.active-sound {
   border-color: var(--accent-color);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
 }
+
+.cube-menu select option { background: #0f172a; color: white; }
+
+/* Top-Right Streak & XP Pill */
+.xp-pill {
+  position: fixed;
+  top: 18px; right: 18px;
+  z-index: 400;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  padding: 8px 14px;
+  border-radius: 99px;
+  display: flex;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+#streakBadge { color: #fb923c; }
+#levelBadge { color: var(--accent-color); }
 
 /* Glassmorphism Cards */
 .glass-card {
@@ -56,12 +153,13 @@ body {
   border-radius: 20px;
   padding: 24px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  transition: all 0.35s ease;
 }
 
-/* --- LAYOUT MODES --- */
+/* Layouts */
 body.layout-center #workspace {
   max-width: 880px;
-  margin: 0 auto;
+  margin: 58px auto 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -69,51 +167,53 @@ body.layout-center #workspace {
 
 body.layout-bento #workspace {
   max-width: 1320px;
-  margin: 0 auto;
+  margin: 58px auto 20px;
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 24px;
   align-items: start;
 }
 
-body.layout-zen #workspace {
-  max-width: 650px;
-  margin: 12vh auto 0;
-}
-body.layout-zen #widgetsGrid {
-  display: none;
-}
+body.layout-zen #workspace { max-width: 650px; margin: 16vh auto 0; }
+body.layout-zen #widgetsGrid { display: none; }
 
 /* Hero Section */
-.hero-card {
-  text-align: center;
-}
+.hero-card { text-align: center; }
 
 #clock {
-  font-size: 4.5rem;
+  font-size: 4.8rem;
   font-weight: 800;
-  color: var(--accent-color);
+  color: white;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   line-height: 1;
+  transition: font-size 0.35s ease;
 }
 
-#greeting {
-  font-size: 1.5rem;
-  font-weight: 400;
-  margin: 10px 0 20px;
+.sun-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--accent-color);
+  font-weight: 600;
 }
 
-/* Search Bar + Engine Selector */
+#greeting { font-size: 1.45rem; font-weight: 400; margin: 10px 0 20px; }
+
+/* Search Bar */
 .search-box {
   display: flex;
   align-items: center;
   border-radius: 50px;
   border: 2px solid var(--accent-color);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.55);
   overflow: hidden;
 }
 
 .search-box select {
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.9);
   color: var(--accent-color);
   border: none;
   padding: 14px 16px;
@@ -133,7 +233,7 @@ body.layout-zen #widgetsGrid {
   outline: none;
 }
 
-/* Shortcuts with Favicons */
+/* Shortcuts */
 .shortcuts-grid {
   display: flex;
   flex-wrap: wrap;
@@ -146,7 +246,7 @@ body.layout-zen #widgetsGrid {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   padding: 10px 16px;
   border-radius: 12px;
   text-decoration: none;
@@ -154,220 +254,126 @@ body.layout-zen #widgetsGrid {
   font-size: 0.9rem;
   border: 1px solid transparent;
   transition: 0.2s;
-  position: relative;
 }
 
-.shortcut-item img {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-}
+.shortcut-item img { width: 18px; height: 18px; border-radius: 4px; }
+.shortcut-item:hover { border-color: var(--accent-color); transform: translateY(-2px); }
+.del-shortcut { margin-left: 4px; color: #cbd5e1; font-size: 0.75rem; cursor: pointer; }
+.del-shortcut:hover { color: #ef4444; }
 
-.shortcut-item:hover {
-  border-color: var(--accent-color);
-  transform: translateY(-2px);
-}
-
-.del-shortcut {
-  margin-left: 4px;
-  color: #94a3b8;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-.del-shortcut:hover {
-  color: #ef4444;
-}
-
-/* Draggable Widgets Grid */
+/* Draggable Widgets */
 .widgets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: 20px;
 }
 
-.widget-box {
-  cursor: grab;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.widget-box.dragging {
-  opacity: 0.4;
-  transform: scale(0.97);
-}
+.widget-box { cursor: grab; user-select: text; }
+.widget-box.dragging { opacity: 0.4; transform: scale(0.97); }
 
 .widget-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
-.widget-header h3 {
-  margin: 0;
-  color: var(--accent-color);
-  font-size: 1.1rem;
-}
-
-.drag-hint {
-  color: #64748b;
-  font-size: 1rem;
-  letter-spacing: 1px;
-  user-select: none;
-}
+.widget-header h3 { margin: 0; color: var(--accent-color); font-size: 1.1rem; }
+.drag-hint { color: #94a3b8; font-size: 1rem; letter-spacing: 1px; cursor: grab; }
 
 .mini-btn {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.1);
   border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-/* To-Do List */
-.task-input-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.task-input-row input {
-  flex: 1;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 3px 8px;
   color: white;
-}
-
-.task-input-row button {
-  background: var(--accent-color);
-  border: none;
-  border-radius: 8px;
-  padding: 0 14px;
-  font-weight: bold;
   cursor: pointer;
+  font-size: 0.8rem;
+  margin-right: 6px;
 }
 
-#taskList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 150px;
+/* Smart Notes & Tasks */
+.mini-hint { font-size: 0.75rem; color: #cbd5e1; margin: 0 0 10px 0; }
+.mini-hint code { background: rgba(255, 255, 255, 0.15); padding: 1px 5px; border-radius: 4px; }
+
+#smartNoteInput {
+  width: 100%; height: 140px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--accent-color);
+  border-radius: 10px;
+  padding: 10px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.92rem;
+  resize: vertical;
+  outline: none;
+}
+
+#smartNotePreview {
+  min-height: 120px; max-height: 180px;
   overflow-y: auto;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  cursor: text;
 }
 
-#taskList li {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-}
+.note-task-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.note-task-row input[type="checkbox"] { accent-color: var(--accent-color); width: 16px; height: 16px; cursor: pointer; }
+.note-task-row.checked span { text-decoration: line-through; opacity: 0.55; }
 
-#taskList li.done span {
-  text-decoration: line-through;
-  opacity: 0.5;
+.note-tag {
+  background: rgba(56, 189, 248, 0.22);
+  color: var(--accent-color);
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 /* Focus Timer */
-#timerDisplay {
-  font-size: 2.8rem;
-  font-weight: bold;
-  text-align: center;
-  margin: 10px 0;
-}
-
-.timer-controls {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
+#timerDisplay { font-size: 2.8rem; font-weight: bold; text-align: center; margin: 12px 0; }
+.timer-controls { display: flex; justify-content: center; gap: 8px; }
 .timer-controls button {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: white;
   border: none;
   padding: 8px 14px;
   border-radius: 8px;
   cursor: pointer;
+  font-weight: 600;
 }
+.timer-controls button:hover { background: var(--accent-color); color: #0f172a; }
 
-.timer-controls button:hover {
-  background: var(--accent-color);
-  color: #0f172a;
-}
-
-/* Scratchpad & Custom Iframe */
-#scratchpad {
-  width: 100%;
-  height: 120px;
-  background: transparent;
-  border: none;
-  color: white;
-  font-family: inherit;
-  resize: none;
-  outline: none;
-}
-
-#customAppFrame {
-  width: 100%;
-  height: 220px;
-  border-radius: 12px;
-  background: white;
-}
+#customAppFrame { width: 100%; height: 220px; border-radius: 12px; background: white; }
 
 /* Settings Drawer */
 #settingsPanel {
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 320px;
-  height: 100vh;
+  top: 0; right: 0;
+  width: 330px; height: 100vh;
   background: #1e293b;
   z-index: 999;
   padding: 20px;
   overflow-y: auto;
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.65);
 }
 
-.hidden {
-  display: none !important;
+.hidden { display: none !important; }
+
+.tip-text {
+  background: rgba(56, 189, 248, 0.15);
+  border-left: 3px solid var(--accent-color);
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  border-radius: 4px;
+  margin: 0 0 8px 0;
 }
 
-.drawer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.drawer-header button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-
-.drawer-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.drawer-content h4 {
-  margin: 8px 0 2px;
-  color: var(--accent-color);
-}
-
-.drawer-content input[type="text"],
-.drawer-content input[type="color"] {
-  width: 100%;
-  padding: 8px;
-  border-radius: 6px;
-  border: none;
-}
-
+.drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.drawer-header button { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+.drawer-content { display: flex; flex-direction: column; gap: 8px; }
+.drawer-content h4 { margin: 8px 0 2px; color: var(--accent-color); }
+.drawer-content input[type="text"], .drawer-content input[type="color"] { width: 100%; padding: 8px; border-radius: 6px; border: none; }
 .drawer-content button {
   padding: 9px;
   border-radius: 6px;
@@ -377,25 +383,7 @@ body.layout-zen #widgetsGrid {
   font-weight: bold;
   cursor: pointer;
 }
-
-.row-btns {
-  display: flex;
-  gap: 8px;
-}
-
-.row-btns button {
-  flex: 1;
-}
-
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.danger-btn {
-  background: #ef4444 !important;
-  color: white !important;
-  margin-top: 15px;
-}
+.row-btns { display: flex; gap: 8px; }
+.row-btns button { flex: 1; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.danger-btn { background: #ef4444 !important; color: white !important; margin-top: 15px; }

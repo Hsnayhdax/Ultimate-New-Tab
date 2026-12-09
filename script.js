@@ -303,6 +303,7 @@ function toggleAmbientSound() {
   }
 }
 
+Use code with caution.
 // --- 7. LAYOUT SWITCHER ---
 const layouts = ['center', 'bento', 'zen'];
 let currentLayoutIndex = 0;
@@ -552,7 +553,7 @@ const domain = new URL(site.url).hostname;
 const iconUrl = https://google.com{domain}&sz=64;
 const div = document.createElement('div');
 div.className = 'shortcut-item';
-div.innerHTML = <a href="${site.url}" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;"> <img src="${iconUrl}" alt=""> <span>${site.title}</span> </a> <span class="del-shortcut" onclick="deleteShortcut(${index})">✕</span>;
+div.innerHTML = <a href="${site.url}" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;"><img src="${iconUrl}" alt=""><span>${site.title}</span></a><span class="del-shortcut" onclick="deleteShortcut(${index})">✕</span>;
 container.appendChild(div);
 });
 }
@@ -612,7 +613,7 @@ document.documentElement.style.setProperty('--bg-color', savedBg);
 }
 if (savedAccent) {
 document.getElementById('accentColorPicker').value = savedAccent;
-document.documentElement.style.setProperty('--accent-color', savedAccent);
+document.documentElement.style.setProperty('--accent-color', accent);
 }
 if (savedWallpaper) {
 document.getElementById('bgImageInput').value = savedWallpaper;

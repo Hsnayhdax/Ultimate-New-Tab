@@ -305,7 +305,6 @@ function toggleAmbientSound() {
 
 // --- 7. LAYOUT SWITCHER ---
 const layouts = ['center', 'bento', 'zen'];
-Use code with caution.
 let currentLayoutIndex = 0;
 function cycleLayout() {
 currentLayoutIndex = (currentLayoutIndex + 1) % layouts.length;

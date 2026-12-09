@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="layout-center">
+
+  <!-- Live 60FPS City Skyline & Astronomy Canvas -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- Top-Left Hover Cube Menu -->
+  <div class="corner-dock">
+    <div class="cube-trigger" title="Quick Menu">❖</div>
+    <div class="cube-menu">
+      <select id="citySelect" onchange="updateCity()">
+        <option value="nyc">🗽 New York</option>
+        <option value="london">🎡 London</option>
+        <option value="santorini">🏛️ Santorini</option>
+        <option value="dubai">🏙️ Dubai</option>
+      </select>
+      <select id="skyMode" onchange="updateSkyMode()">
+        <option value="auto">🌅 Real-Time Sun</option>
+        <option value="sunrise">🌄 Sunrise Gold</option>
+        <option value="day">☀️ Clear Day</option>
+        <option value="sunset">🌇 Sunset Haze</option>
+        <option value="night">🌌 Starry Midnight</option>
+        <option value="solid">🎨 Solid / Wallpaper</option>
+      </select>
+      <button id="ambientBtn" onclick="toggleAmbientSound()">🌧️ Rain: Off</button>
+      <button id="layoutBtn" onclick="cycleLayout()">📐 Layout: Center</button>
+      <button id="settingsBtn" onclick="toggleSettings()">⚙️ Studio & Widgets</button>
+    </div>
+  </div>
+
+  <!-- Top-Right XP & Streak Pill -->
+  <div class="xp-pill" title="Complete tasks & focus timers to gain XP!">
+    <span id="streakBadge">🔥 1 Day</span>
+    <span id="levelBadge">⚡ Lvl 1 (0 XP)</span>
+  </div>
+
+  <!-- Slide-out Customization & Widget Drawer -->
+  <aside id="settingsPanel" class="hidden">
+    <div class="drawer-header">
+      <h3>⚙️ Ultimate Studio</h3>
+      <button onclick="toggleSettings()">✕</button>
+    </div>
+
+    <div class="drawer-content">
+      <p class="tip-text">💡 <strong>Double-click</strong> the sky anytime for pure clock mode!</p>
+
+      <h4>🎨 Theme & Wallpaper</h4>
+      <label>Solid Background Color (when Sky = Solid)</label>
+      <input type="color" id="bgColorPicker" value="#0f172a" onchange="updateTheme()">
+      
+      <label>Accent Color</label>
+      <input type="color" id="accentColorPicker" value="#38bdf8" onchange="updateTheme()">
+
+      <label>Custom Wallpaper Image URL</label>
+      <input type="text" id="bgImageInput" placeholder="https://..." onchange="updateWallpaper()">
+
+      <label>Your Name / Gamertag</label>
+      <input type="text" id="nameInput" placeholder="Enter name..." onkeyup="updateName()">
+
+      <hr>
+
+      <h4>🎵 Music Player Widget</h4>
+      <input type="text" id="musicInput" placeholder="Paste Spotify or YouTube link...">
+      <button onclick="saveMusic()">Load Player</button>
+
+      <hr>
+
+      <h4>🧩 Toggle App Widgets</h4>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleSmartNotes" checked onchange="toggleWidgets()"> Homework & Smart Notes
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleTimer" checked onchange="toggleWidgets()"> Focus / Study Timer
+      </label>
+
+      <hr>
+
+      <h4>🔌 Connect Custom App (Iframe)</h4>
+      <input type="text" id="customAppTitle" placeholder="Widget Name (e.g. Desmos)">
+      <input type="text" id="customAppUrl" placeholder="Embed URL (https://...)">
+      <button onclick="saveCustomApp()">Connect App</button>
+
+      <hr>
+
+      <h4>🔗 Add Shortcut</h4>
+      <input type="text" id="linkTitle" placeholder="Site Name (e.g. YouTube)">
+      <input type="text" id="linkUrl" placeholder="URL (https://...)">
+      <button onclick="addShortcut()">+ Add Link</button>
+
+      <hr>
+
+      <h4>💾 Backup & Restore Setup</h4>
+      <div class="row-btns">
+        <button onclick="exportSettings()">⬇️ Export</button>
+        <button onclick="document.getElementById('importFile').click()">⬆️ Import</button>
+        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importSettings(event)">
+      </div>
+
+      <button class="danger-btn" onclick="resetAll()">Reset Everything</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main id="workspace">
+    
+    <!-- Hero Section -->
+    <section class="hero-card glass-card">
+      <div id="clock">12:00</div>
+      <div id="sunStatus" class="sun-badge">🗽 New York · Live Sun Sync</div>
+      <h1 id="greeting">Welcome back!</h1>
+
+      <!-- Multi-Engine Search Bar -->
+      <form id="searchForm" action="https://google.com" method="GET" class="search-box">
+        <select id="searchEngine" onchange="updateSearchEngine()">
+          <option value="https://google.com">Google</option>
+          <option value="https://duckduckgo.com">DuckDuckGo</option>
+          <option value="https://youtube.com">YouTube</option>
+          <option value="https://wikipedia.org">Wikipedia</option>
+        </select>
+        <input type="text" id="searchInput" name="q" placeholder="Search the web..." autofocus>
+      </form>
+
+      <!-- Custom Quick Links -->
+      <div id="shortcutsContainer" class="shortcuts-grid"></div>
+    </section>
+
+    <!-- Draggable Modular Widgets Grid -->
+    <section id="widgetsGrid" class="widgets-grid">
+
+      <!-- Music Player Card -->
+      <div id="musicWidget" data-id="musicWidget" draggable="true" class="glass-card widget-box hidden">
+        <div class="widget-header">
+          <h3>🎵 Now Playing <span class="drag-hint">⋮⋮</span></h3>
+          <button class="mini-btn" onclick="clearMusic()">✕</button>
+        </div>
+        <div id="musicContainer"></div>
+      </div>
+
+      <!-- Unified Smart Notes & Tasks Card -->
+      <div id="smartNotesWidget" data-id="smartNotesWidget" draggable="true" class="glass-card widget-box">
+        <div class="widget-header">
+          <h3>📝 Homework & Notes</h3>
+          <div>
+            <button class="mini-btn" id="noteModeBtn" onclick="toggleNoteEditMode()">✏️ Edit</button>
+            <span class="drag-hint">⋮⋮</span>
+          </div>
+        </div>
+        <p class="mini-hint">Type <code>[ ] task</code> (+10 XP!) & <code>#tag</code> to highlight</p>
+        <textarea id="smartNoteInput" class="hidden" placeholder="- [ ] Finish math homework #school&#10;- [ ] Double-click sky for Zen mode #tip&#10;Jot any notes here..."></textarea>
+        <div id="smartNotePreview" onclick="toggleNoteEditMode(true)"></div>
+      </div>
+
+      <!-- Focus Timer Card -->
+      <div id="timerWidget" data-id="timerWidget" draggable="true" class="glass-card widget-box">
+        <div class="widget-header">
+          <h3>⏱️ Study Timer (+50 XP)</h3>
+          <span class="drag-hint">⋮⋮</span>
+        </div>
+        <div id="timerDisplay">25:00</div>
+        <div class="timer-controls">
+          <button onclick="startTimer()">Start</button>
+          <button onclick="pauseTimer()">Pause</button>
+          <button onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Connected Custom App Card -->
+      <div id="customAppWidget" data-id="customAppWidget" draggable="true" class="glass-card widget-box hidden">
+        <div class="widget-header">
+          <h3 id="customAppHeader">🔌 Connected App</h3>
+          <div>
+            <span class="drag-hint">⋮⋮</span>
+            <button class="mini-btn" onclick="clearCustomApp()">✕</button>
+          </div>
+        </div>
+        <iframe id="customAppFrame" src="" frameborder="0"></iframe>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
